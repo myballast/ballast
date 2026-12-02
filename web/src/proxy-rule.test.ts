@@ -39,3 +39,13 @@ test("every other page asks for a session", () => {
   assert.equal(decide("/projects", true), "continue");
   assert.equal(decide("/runs/abc", true), "continue");
 });
+
+test("robots.txt and sitemap.xml are read by anybody, and only by their exact name", () => {
+  for (const page of ["/robots.txt", "/sitemap.xml"]) {
+    assert.equal(decide(page, false), "continue", page);
+    assert.equal(decide(page, true), "continue", page);
+  }
+  for (const page of ["/robots.txt/", "/robots.txt/x", "/sitemap.xml.bak", "/sitemap", "/robots"]) {
+    assert.equal(decide(page, false), "login", page);
+  }
+});

@@ -3,12 +3,14 @@ import path from "node:path";
 
 import type { Metadata } from "next";
 
+import { publicPageMetadata } from "@/features/seo/site";
 import { DocPage } from "@/features/docs/components/doc-page";
 
-export const metadata: Metadata = {
-  title: "Run Ballast from CI · Ballast",
-  description: "From a token to a GitHub job that passes or fails on your thresholds.",
-};
+export const metadata: Metadata = publicPageMetadata(
+  "/docs/ci",
+  "Run Ballast from CI · Ballast",
+  "Start a load test from a pipeline with a project token, then read whether its thresholds were met or breached.",
+);
 
 // Public: the proxy lets it through without a session (proxy-rule.ts). The text is the
 // file docs/ci.md of the repository, copied here because the image is built from web/ alone;

@@ -1,17 +1,31 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){var m=document.cookie.match(/(?:^|; )theme=([^;]*)/),t=m?m[1]:"dark";if(t!=="light"&&t!=="system")t="dark";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light")})()</script></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var m=document.cookie.match(/(?:^|; )theme=([^;]*)/),t=m?m[1]:"dark";if(t!=="light"&&t!=="system")t="dark";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light")})()</script>
 <title>Ballast — load tests anyone on the team can read</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Import your API, draw the test on a canvas, get readable k6, and run it only against servers you've proved are yours. Fair Source, self-hostable, free during the beta.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ballast — load tests anyone on the team can read">
 <meta property="og:description" content="Import your API, draw the test on a canvas, get readable k6, and run it only against servers you've proved are yours. Fair Source, self-hostable, free during the beta.">
-<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://myballast.pro/">
+<meta property="og:url" content="https://myballast.pro/">
+<meta property="og:site_name" content="Ballast">
+<meta property="og:image" content="https://myballast.pro/media/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Ballast scenario on the canvas: three HTTP requests, then End.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://myballast.pro/media/og.png">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
 <script>document.documentElement.className+=" js"</script>
-<!-- TODO: og:image. Needs a real capture of Ballast (or the existing banner exported as PNG); no UI image is generated. -->
+<!-- Structured data: only facts the page itself states. The FAQ is the page's own, word for word (landing.test.ts). -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Ballast","url":"https://myballast.pro/","description":"Import your API, draw the test on a canvas, get readable k6, and run it only against servers you've proved are yours. Fair Source, self-hostable, free during the beta.","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Free during the beta."}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need to know k6?","acceptedAnswer":{"@type":"Answer","text":"No. Draw the scenario on a canvas or import a file you already have. If you know k6, you can write the scenario in k6 directly."}},{"@type":"Question","name":"Only 200 virtual users?","acceptedAnswer":{"@type":"Answer","text":"Yes — 200 VUs and one hour per run, in the code. Ballast is built for realistic multi-step API scenarios: log in, extract a token, loop, assert. If you need tens of thousands of concurrent users, other tools are built for that."}},{"@type":"Question","name":"Why not just k6 on the command line?","acceptedAnswer":{"@type":"Answer","text":"k6 alone works well, and Ballast runs k6. Ballast adds the canvas, imports, verified targets, a caged generator, threshold verdicts, live output, and projects with roles. The scripts stay readable k6."}},{"@type":"Question","name":"Can I test any URL?","acceptedAnswer":{"@type":"Answer","text":"No, on purpose. Only targets whose ownership you've proved with a challenge file."}},{"@type":"Question","name":"Can I test an internal service?","acceptedAnswer":{"@type":"Answer","text":"Not today, hosted or self-hosted: a target must be reachable from the internet, and private addresses are refused with no setting to allow them. A runner installed in your network is planned, not available."}},{"@type":"Question","name":"What happens to my secrets?","acceptedAnswer":{"@type":"Answer","text":"On import, tokens, passwords and cookies are never copied; they become secrets you type again. Secrets are encrypted at rest, the API never returns their value, and they're masked in logs."}},{"@type":"Question","name":"Is it open source?","acceptedAnswer":{"@type":"Answer","text":"It's Fair Source (FSL-1.1-ALv2): the code is public, and a company can self-host it for free to test its own applications. Only a competing commercial service is excluded, and each release becomes Apache 2.0 after two years."}},{"@type":"Question","name":"Does it plug into CI?","acceptedAnswer":{"@type":"Answer","text":"Yes, through the API: a project token starts a test with nobody signed in, under the same guardrails as a person, and the audit log names the token. Other tools can use a signed webhook. The CLI, GitHub Action and GitLab template are coming soon — not released yet."}},{"@type":"Question","name":"How much does it cost?","acceptedAnswer":{"@type":"Answer","text":"Free during the beta. A paid hosted plan will come; self-hosting stays free. No price or date yet."}},{"@type":"Question","name":"Can I compare two runs?","acceptedAnswer":{"@type":"Answer","text":"Not yet — it's planned. Today every run keeps its own Met / Breached verdict, and a project lists its runs."}},{"@type":"Question","name":"It's built by one person. What if it stops?","acceptedAnswer":{"@type":"Answer","text":"True, I build it alone. The code is public, you can self-host it, each release becomes Apache 2.0 after two years, and your scenarios are k6."}},{"@type":"Question","name":"gRPC, WebSocket, several regions?","acceptedAnswer":{"@type":"Answer","text":"HTTP(S) only, from one place. Neither is planned."}}]}</script>
 <style>
 /* One dark or light bordered column; no shadows, 1px borders separate surfaces. */
 :root{
@@ -59,6 +73,10 @@ html[data-theme="light"]{
   color-scheme:light;
 }
 *{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+img{max-width:100%}
+[hidden]:not([hidden=until-found i]){display:none!important}
 html{scroll-padding-top:72px}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;
@@ -184,8 +202,9 @@ section{padding-block:72px}
 @media (max-width:1023px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.facts{grid-template-columns:minmax(0,1fr)}}
 .fact{border:1px solid var(--line-2);border-radius:var(--r);background:var(--card);padding:18px;display:flex;flex-direction:column;gap:6px}
-.fact h3{font-size:1rem}
+/* A fact's title is not a section heading: the page outline goes h1 → h2 (Lighthouse heading-order). */
 .fact p{font-size:.875rem;color:var(--muted)}
+.fact .fact-t{font-size:1rem;line-height:1.3;letter-spacing:-.01em;font-weight:500;color:var(--text)}
 .fact code,.card code,.cibox code,.sh code,li code,p code{font-size:.875em;color:var(--text)}
 section .cards,section .steps{gap:1px;background:var(--line);border:1px solid var(--line-2);border-radius:12px;overflow:hidden}
 .cards .card,.steps .step{border:0;border-radius:0;background:var(--card)}
@@ -254,6 +273,8 @@ footer{align-items:flex-start}
 .fbrand{display:flex;flex-direction:column;gap:8px;flex:1 1 200px}
 
 </style>
+</head>
+<body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-http" viewBox="0 0 16 16"><path d="M2 8h9M8 4l4 4-4 4"/></symbol>
   <symbol id="i-extract" viewBox="0 0 16 16"><path d="M9 3h4v4M13 3L7 9M5 5H3v8h8v-2"/></symbol>
@@ -334,10 +355,10 @@ footer{align-items:flex-start}
 <section class="facts-wrap" aria-label="Facts" style="padding-block:8px 24px">
   <div class="wrap">
     <ul class="facts">
-      <li class="fact"><h3>Real k6.</h3><p>The same graph always writes the same script, byte for byte.</p></li>
-      <li class="fact"><h3>Verified targets only.</h3><p>No load reaches a server whose ownership wasn't proved.</p></li>
-      <li class="fact"><h3>Hard caps in the code.</h3><p><code>200</code> virtual users and <code>1 h</code> per run.</p></li>
-      <li class="fact"><h3>Self-host in one command.</h3><p><code>make selfhost</code></p></li>
+      <li class="fact"><p class="fact-t">Real k6.</p><p>The same graph always writes the same script, byte for byte.</p></li>
+      <li class="fact"><p class="fact-t">Verified targets only.</p><p>No load reaches a server whose ownership wasn't proved.</p></li>
+      <li class="fact"><p class="fact-t">Hard caps in the code.</p><p><code>200</code> virtual users and <code>1 h</code> per run.</p></li>
+      <li class="fact"><p class="fact-t">Self-host in one command.</p><p><code>make selfhost</code></p></li>
     </ul>
   </div>
 </section>
