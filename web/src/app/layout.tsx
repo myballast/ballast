@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import localFont from "next/font/local";
 
+import { siteURL } from "@/features/seo/site";
 import { parseTheme, systemThemeScript, themeCookie } from "@/features/theme/theme";
 
 import { Providers } from "./providers";
@@ -29,9 +30,14 @@ const mono = localFont({
   display: "swap",
 });
 
+// Nothing is indexed unless it says so: every page behind a session inherits the
+// refusal, and only the public pages (features/seo/site.ts) open themselves with
+// publicPageMetadata. A list of what may be indexed cannot forget a new private page.
 export const metadata: Metadata = {
+  metadataBase: new URL(siteURL),
   title: "Ballast",
   description: "Load testing for the applications you own.",
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

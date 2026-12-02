@@ -51,3 +51,55 @@ test("it states the plan of the beta without a price", () => {
   assert.match(visible, /Free during the beta/);
   assert.ok(!/[$€£]\s?\d/.test(visible), "a price is written");
 });
+
+test("its head is well formed for a search engine: language, charset first, one canonical address", () => {
+  assert.ok(page.startsWith('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">'), "the page does not open with its language and charset");
+  assert.equal(page.match(/<link rel="canonical"/g)?.length, 1);
+  assert.equal(page.match(/<title>/g)?.length, 1);
+  assert.equal(page.match(/<meta name="description"/g)?.length, 1);
+  assert.ok(!page.includes("claude:"), "a tool's meta tag is in the page");
+  assert.ok(!page.includes("BlinkMacSystemFont,sans-serif;background"), "a foreign base style is back");
+  const head = page.slice(0, page.indexOf("</head>"));
+  assert.ok(head.includes("<title>") && !head.includes("<header"), "the title is not in the head, or content is");
+});
+
+test("its share image is a real file of the size it declares", () => {
+  const image = page.match(/<meta property="og:image" content="https:\/\/myballast\.pro\/([^"]+)">/)?.[1];
+  assert.equal(image, "media/og.png");
+  const png = readFileSync(new URL(`../../../public/${image}`, import.meta.url));
+  assert.equal(png.readUInt32BE(16), 1200, "width");
+  assert.equal(png.readUInt32BE(20), 630, "height");
+  assert.match(page, /<meta name="twitter:card" content="summary_large_image">/);
+});
+
+function structuredData(): Array<Record<string, unknown>> {
+  return [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => JSON.parse(match[1]));
+}
+
+function plain(fragment: string): string {
+  return fragment
+    .replace(/<[^>]+>/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .trim();
+}
+
+test("its structured data states no rating, review or count", () => {
+  const blocks = structuredData();
+  assert.deepEqual(blocks.map((block) => block["@type"]), ["SoftwareApplication", "FAQPage"]);
+  // The visitor's own question is the one place the words may appear, as on the page.
+  const text = JSON.stringify(blocks).replace('"name":"Is it open source?"', "");
+  for (const invented of ["aggregateRating", "review", "ratingValue", "userInteractionCount", "open source", "Open Source"]) {
+    assert.ok(!text.includes(invented), invented);
+  }
+});
+
+test("the FAQ of the structured data is the page's own FAQ, word for word", () => {
+  const shown = [...visible.matchAll(/<details><summary>([\s\S]*?)<\/summary><p>([\s\S]*?)<\/p><\/details>/g)].map((match) => [plain(match[1]), plain(match[2])]);
+  const faq = structuredData()[1] as { mainEntity: Array<{ name: string; acceptedAnswer: { text: string } }> };
+  assert.ok(shown.length > 0);
+  assert.deepEqual(faq.mainEntity.map((entry) => [entry.name, entry.acceptedAnswer.text]), shown);
+});
