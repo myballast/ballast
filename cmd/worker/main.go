@@ -3,6 +3,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -34,6 +35,11 @@ import (
 var version = "dev"
 
 func main() {
+	if wantsVersion(os.Args[1:]) {
+		fmt.Println(version)
+		return
+	}
+
 	log := logging.New("worker")
 
 	if err := work(log); err != nil {

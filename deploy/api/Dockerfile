@@ -13,6 +13,10 @@
 
 FROM golang:1.23-alpine AS build
 
+# What `/api -version` prints. Pass the commit:
+#   --build-arg VERSION=$(git rev-parse --short HEAD)
+ARG VERSION=dev
+
 WORKDIR /src
 
 # The module files first, so a change to the code does not re-download the
@@ -28,7 +32,7 @@ COPY migrations ./migrations
 # database travels inside it -- cmd/api imports time/tzdata -- because an
 # allowed window is resolved in its own zone and there is no /usr/share/zoneinfo
 # in a scratch image.
-RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /api ./cmd/api
+RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /api ./cmd/api
 RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /migrate ./cmd/migrate
 RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /storagecheck ./cmd/storagecheck
 

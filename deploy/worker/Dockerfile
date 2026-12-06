@@ -9,6 +9,10 @@
 
 FROM golang:1.23-alpine AS build
 
+# What `/worker -version` prints, and what the screen shows next to the runner.
+# Pass the commit: --build-arg VERSION=$(git rev-parse --short HEAD)
+ARG VERSION=dev
+
 WORKDIR /src
 
 # The module files first, so a change to the code does not re-download the
@@ -22,7 +26,7 @@ COPY internal ./internal
 # Static, so the image below can hold nothing but this binary. The time zone
 # database travels inside it -- cmd/worker imports time/tzdata -- because an
 # allowed window is checked again here before a run starts, in its own zone.
-RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /worker ./cmd/worker
+RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /worker ./cmd/worker
 
 FROM scratch
 
