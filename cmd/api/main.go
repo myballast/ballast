@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/rand"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -52,7 +53,15 @@ import (
 	httpadapter "github.com/youssefmahersi/ballast/internal/adapter/http"
 )
 
+// version is the build, set at link time with -ldflags "-X main.version=<sha>".
+var version = "dev"
+
 func main() {
+	if wantsVersion(os.Args[1:]) {
+		fmt.Println(version)
+		return
+	}
+
 	log := logging.New("api")
 
 	if err := serve(log); err != nil {
