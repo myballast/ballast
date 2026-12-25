@@ -29,7 +29,7 @@ with GitHub or Google. Or [run it yourself](#self-hosting).
   conditions, loops, assertions), or write a k6 script. Ballast generates the
   same script from the same graph, byte for byte.
 - **Import** what you already have: OpenAPI, Postman collections, cURL and HAR.
-  Secrets found in a file are never copied.
+  Secrets found in a file are never copied. See [Importing requests](#importing-requests).
 - **Safe by design**: load is only ever sent to environments whose ownership
   has been verified; the load generator runs in an isolated container with no
   route of its own to the network; hard limits on virtual users and duration.
@@ -54,6 +54,21 @@ between versions.
   before any run.
 - **No run comparison or trends yet**: each run has its own verdict.
 - **A young project**, built by one person.
+
+## Importing requests
+
+Ballast imports Postman collections (v2.0 and v2.1, with an optional environment
+file), HAR files and cURL commands, into a scenario or into the endpoint catalog.
+Secrets found in a file (tokens, passwords, keys, cookies) are never copied: the
+import replaces them with `{{variable}}` references and lists the environment
+keys to create. Everything left out or changed is listed in the import report.
+
+An import is refused with a `422` when a secret from the file would still be
+written into the scenario or the catalog. The error names where the secret was
+found (for example the path, a header or the body, and the request's position in
+the file's list) and never prints the value. What is never copied, what a
+refusal means and how to fix the file are explained in
+[docs/importing.md](docs/importing.md).
 
 ## Self-hosting
 
